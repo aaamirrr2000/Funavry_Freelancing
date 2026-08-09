@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freelance Platform Playbook — Fiverr, Upwork &amp; LinkedIn</title>
+<style>
+  :root {
+    --ink: #1f1f1f;
+    --muted: #555555;
+    --rule: #b9b9b9;
+    --accent: #0b5394;
+    --page: #ffffff;
+    --green: #2e7d32;
+    --amber: #b8860b;
+    --red: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #e8eaed;
+    font-family: Calibri, "Segoe UI", Candara, Tahoma, sans-serif;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    background: #f6f7f8;
+    border-bottom: 1px solid #cfd2d6;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .toolbar .app-title { font-weight: 600; color: var(--ink); }
+  .toolbar .spacer { flex: 1; }
+  .toolbar a {
+    font-size: 13px;
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .toolbar a:hover { text-decoration: underline; }
+  .toolbar button, .toolbar .btnlink {
+    font-family: inherit;
+    font-size: 13px;
+    padding: 6px 14px;
+    border: 1px solid #b9bec4;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+    color: #333;
+    text-decoration: none;
+    display: inline-block;
+    font-weight: 600;
+  }
+  .toolbar button:hover, .toolbar .btnlink:hover { background: #eef1f4; }
+  .page {
+    width: 100%;
+    max-width: 960px;
+    margin: 28px auto;
+    background: var(--page);
+    padding: 60px 72px 64px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.18);
+    min-height: 900px;
+  }
+  h1 { font-size: 26px; margin: 0 0 2px; line-height: 1.25; }
+  .subtitle { font-size: 15px; color: var(--muted); margin-bottom: 6px; }
+  .org { font-size: 13px; color: var(--muted); margin-bottom: 2px; }
+  hr.rule { border: none; border-top: 2px solid var(--ink); margin: 18px 0 22px; }
+  h2 {
+    font-size: 18px;
+    margin: 30px 0 10px;
+    color: var(--accent);
+    border-bottom: 1px solid #cfd8e3;
+    padding-bottom: 5px;
+  }
+  h3 { font-size: 15px; margin: 20px 0 8px; color: var(--ink); }
+  h4 { font-size: 13.5px; margin: 16px 0 6px; color: var(--ink); }
+  p { margin: 10px 0; }
+
+  .charter-box {
+    border: 1px solid var(--rule);
+    background: #fafbfc;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  .charter-box .label {
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .charter-box p { margin: 6px 0; }
+
+  table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border: 1px solid #9aa4ae;
+    margin: 12px 0 20px;
+    font-size: 13px;
+  }
+  th, td {
+    border: 1px solid #9aa4ae;
+    padding: 10px 12px;
+    vertical-align: top;
+    text-align: left;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+  th { background: #dbe5f0; color: #16324a; font-weight: 700; }
+  td.num { text-align: right; white-space: nowrap; }
+  tbody tr:nth-child(even) { background: #f7f9fb; }
+  .total-row { background: #eef1f4 !important; font-weight: 700; }
+
+  ul { margin: 6px 0 12px; padding-left: 24px; }
+  li { margin: 4px 0; }
+  .card {
+    border: 1px solid #cfd3d8;
+    border-radius: 6px;
+    background: #fafbfc;
+    padding: 14px 18px;
+    margin: 12px 0;
+  }
+  .card h3 { margin-top: 0; }
+  .card .tag {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .tag-fiverr { background: #d9f2e0; color: #15602e; border: 1px solid #a9dcb8; }
+  .tag-upwork { background: #dbe7fb; color: #0b3d91; border: 1px solid #a9c6ea; }
+  .tag-linkedin { background: #d4f0f0; color: #0a5252; border: 1px solid #9fd6d6; }
+  .tag-mix { background: #ececec; color: #555; border: 1px solid #d4d4d4; }
+
+  .mistake {
+    border-left: 4px solid var(--red);
+    background: #fdf6f5;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+  .mistake b.label { color: var(--red); text-transform: uppercase; font-size: 11px; letter-spacing: .06em; }
+  .win {
+    border-left: 4px solid var(--green);
+    background: #f2f8f2;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+  .win b.label { color: var(--green); text-transform: uppercase; font-size: 11px; letter-spacing: .06em; }
+  .tip {
+    border-left: 4px solid var(--amber);
+    background: #fbf7ec;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+  .tip b.label { color: var(--amber); text-transform: uppercase; font-size: 11px; letter-spacing: .06em; }
+  .note { font-size: 12px; color: var(--muted); margin-top: -6px; }
+  .pos { color: var(--green); font-weight: 700; }
+  .example {
+    background: #eef2f7;
+    border: 1px dashed #9aa4ae;
+    border-radius: 4px;
+    padding: 8px 12px;
+    margin: 8px 0;
+    font-size: 13px;
+    font-style: italic;
+  }
+  .routine {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0 20px;
+  }
+  .routine .ritem {
+    flex: 1 1 200px;
+    border: 1px solid #cfd3d8;
+    border-radius: 6px;
+    background: #fafbfc;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .routine .ritem b { display: block; color: var(--accent); font-size: 14px; }
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .page { box-shadow: none; max-width: none; margin: 0; min-height: 0; padding: 0; }
+    h2, h3, h4 { page-break-after: avoid; }
+    .page h2:not(:first-of-type) { page-break-before: always; }
+    table { page-break-inside: auto; }
+    tr { page-break-inside: avoid; }
+    .card { page-break-inside: avoid; }
+    .routine { page-break-inside: avoid; }
+  }
+  @page { size: A4 portrait; margin: 12mm 12mm; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span class="app-title">Freelance Platform Playbook</span>
+  <span>— Fiverr, Upwork &amp; LinkedIn</span>
+  <span class="spacer"></span>
+  <a class="btnlink" href="consolidated-analysis.html">Consolidated Analytics</a>
+  <button id="stretchBtn" onclick="toggleStretch()">↔ Stretch width</button>
+  <button onclick="window.print()">Print / Save as PDF</button>
+</div>
+
+<div class="page">
+
+  <h1>FREELANCE PLATFORM PLAYBOOK</h1>
+  <div class="subtitle"><b>How to Land Paid Contracts on Fiverr, Upwork &amp; LinkedIn</b></div>
+  <div class="org">Funavry Technologies (Private) Ltd. — Client Acquisition Field Guide</div>
+
+  <hr class="rule">
+
+  <div class="charter-box">
+    <div class="label">How to Use This Playbook</div>
+    <p>These platforms work differently, so the strategies vary, but the core principles of <b>specialization, proof, personalization, and consistency</b> apply to all.</p>
+    <p>Start with <b>one platform</b> and master its basics before spreading thin. Optimize your profile/gigs thoroughly first, then focus on daily actions — proposals, requests, outreach, content.</p>
+  </div>
+
+  <h2>0. START HERE — HOW TO LAUNCH (STEP BY STEP)</h2>
+  <p>Before writing a single gig or proposal, build the foundation. This launch sequence gets the business live in roughly <b>2–4 weeks</b> of focused work.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:5%">Step</th>
+        <th style="width:30%">Action</th>
+        <th style="width:33%">Details</th>
+        <th style="width:16%">Who</th>
+        <th style="width:16%">Timeline</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td><b>Hire a Business Development (BD) person</b></td>
+        <td>One dedicated person to own client acquisition, respond to inquiries within 1 hour, send proposals, and chase reviews. Even part-time (10–15 hrs/week) beats doing it ad-hoc.</td>
+        <td>BD hire (part-time)</td>
+        <td>Week 1</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td><b>Pick the service niche</b></td>
+        <td>Choose ONE offer first (e.g., Xero/QBO bookkeeping, VAT return filing, or year-end accounts). Use the <b>Consolidated Analytics</b> page to pick the highest-demand, least-competitive niche.</td>
+        <td>Management</td>
+        <td>Week 1</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td><b>Build the profile assets</b></td>
+        <td>Professional headshot, logo, 3–6 portfolio samples (even mock workbooks), service sheets/packages, and a results-focused bio for each platform.</td>
+        <td>BD + designer</td>
+        <td>Week 1–2</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td><b>Set up Fiverr gigs &amp; Upwork profile</b></td>
+        <td>Create 2–3 niche gigs on Fiverr (SEO titles, packages, visuals) and complete the Upwork profile + skills + portfolio. Follow Section 1 and 2 checklists.</td>
+        <td>BD</td>
+        <td>Week 2</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td><b>Start LinkedIn presence</b></td>
+        <td>Optimize headline/about, post the first 2 pieces of content, connect with 5–10 target clients/day. Follow Section 3 checklist.</td>
+        <td>BD</td>
+        <td>Week 2–3</td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td><b>Launch daily action routine</b></td>
+        <td>Fiverr: answer briefs &amp; stay online. Upwork: send 5–10 targeted proposals/day. LinkedIn: comment + outreach. Track every reply/order in a simple sheet.</td>
+        <td>BD (daily)</td>
+        <td>Week 3 onward</td>
+      </tr>
+      <tr>
+        <td class="num">7</td>
+        <td><b>Over-deliver first orders</b></td>
+        <td>Faster delivery, bonus reports, proactive communication → 5-star reviews. First 5–10 orders are for <b>reviews and ranking</b>, not profit.</td>
+        <td>Delivery team</td>
+        <td>Weeks 3–6</td>
+      </tr>
+      <tr>
+        <td class="num">8</td>
+        <td><b>Review &amp; scale what works</b></td>
+        <td>Weekly review: which platform/gig/proposal style gets replies? Double down, raise prices gradually, add a second gig/niche, then consider a second BD or VA.</td>
+        <td>Management</td>
+        <td>Week 4+</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="win"><b class="label">Key Principle</b><br>
+    Do <b>not</b> start every platform at once. Finish step-by-step in order: BD person → niche → assets → Fiverr/Upwork → LinkedIn → daily routine. Momentum beats perfection.
+  </div>
+
+  <div class="card">
+    <span class="tag tag-mix">Budget</span>
+    <h3>Funds Arrangement — General Operations</h3>
+    <p>Launching on these platforms is not free. Each platform has its own running costs (Connects on Upwork, promotions on Fiverr, premium tools on LinkedIn — detailed in that platform's section below). This card covers the shared, platform-agnostic costs.</p>
+    <ul>
+      <li><b>Tools &amp; subscriptions:</b> Google Workspace email, CRM/sheet automation (n8n self-hosted ~$10–$20/month for a small VPS, or paid cloud tier), scheduling, and a backup internet line. Keep total tool spend under <b>5% of projected revenue</b>.</li>
+      <li><b>Withdrawals &amp; cash flow:</b> Platforms hold funds (Upwork 5-day security period after billing; Fiverr 14 days after order completion). Keep <b>2–3 months of operating costs</b> in a separate business account so payout delays never stop daily BD activity.</li>
+      <li><b>Monthly operating budget (startup):</b> A realistic first-3-months kitty (example, PKR): Connects + promotions + tools + BD salary share ≈ <b>Rs. 80,000–150,000/month</b> until first recurring client revenue covers it.</li>
+    </ul>
+    <div class="example" style="font-style:normal"><b>Rule of thumb:</b> Spend money only on things that directly <b>unlock proposals or reviews</b> (Connects, promotion after reviews, BD time). Everything else stays minimal until revenue justifies it.</div>
+  </div>
+
+  <h2>1. FIVERr — MAKE BUYERS COME TO YOU (GIG-BASED MARKETPLACE)</h2>
+  <p>Fiverr is passive once optimized — clients search and order. New sellers get a short visibility boost (roughly first 7–10 days), so maximize it.</p>
+
+  <div class="card">
+    <span class="tag tag-fiverr">Fiverr</span>
+    <h3>Profile Optimization</h3>
+    <ul>
+      <li>Use a clear, professional headshot (smiling, good lighting, neutral background). Avoid logos or cartoons for individuals.</li>
+      <li>Write a buyer-focused bio (not a résumé). Formula: <b>Problem you solve + specific solution + brief proof/credential</b>. End with "Message me before ordering."
+        <div class="example">Example: "I help e-commerce brands increase conversions with SEO-optimized product descriptions."</div>
+      </li>
+      <li>Complete every section: skills, languages, education, certifications, portfolio.</li>
+      <li>Stay online often and reply within 1 hour — response time and rate heavily influence ranking.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="tag tag-fiverr">Fiverr</span>
+    <h3>Gig Creation &amp; SEO <span class="note">(most important ranking factors)</span></h3>
+    <ul>
+      <li><b>Niche down hard.</b> "Logo design" is saturated; "YouTube thumbnail for finance coaches" ranks much faster. Check competition by searching and counting similar gigs.</li>
+      <li><b>Title (under 80 characters):</b> Primary keyword near the start + benefit/qualifier.
+        <div class="example">Example: "I will design modern YouTube thumbnails that boost click rates for coaches."</div>
+      </li>
+      <li><b>Description:</b> Hook in the first 2–3 lines (pain point + result). Use bullet points for deliverables, process, why you, and FAQs. Weave keywords naturally. Include "What you get," revisions, and turnaround.</li>
+      <li><b>Tags:</b> Use all 5. Mix primary keyword + long-tail variations from Fiverr search autocomplete.</li>
+      <li><b>Packages:</b> Basic (entry-level, competitive), Standard (best value — make this the most attractive), Premium. Start lower ($5–$25 for basic when new) to get reviews, then raise prices.</li>
+      <li><b>Visuals:</b> High-quality custom thumbnails (eye-catching, text overlay with benefit). Add a short 30–60 second video intro — it significantly increases orders. Show portfolio samples even if personal/mock projects.</li>
+      <li>Create 2–3 focused related gigs instead of one broad one.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="tag tag-fiverr">Fiverr</span>
+    <h3>Getting the First Orders Fast</h3>
+    <ul>
+      <li>Respond to <b>Buyer Requests / Briefs</b> daily (personalized, short, reference their exact need).</li>
+      <li><b>Over-deliver</b> on early orders: faster delivery, bonuses, excellent communication → 5-star reviews.</li>
+      <li>Share your gig link on LinkedIn, Instagram, WhatsApp groups, or relevant communities for external traffic (algorithm rewards activity).</li>
+      <li>Stay active: update gigs sparingly (wait 3–4 weeks between major changes), keep notifications on.</li>
+      <li>Goal of first 5–10 orders: <b>reviews and ranking</b>, not maximum profit.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="tag tag-fiverr">Fiverr</span>
+    <h3>Funds Arrangement — Fiverr (Promotions, Payouts &amp; Cash Flow)</h3>
+    <ul>
+      <li><b>Promoted Gigs:</b> Run on a daily budget — start <b>$5–$10/day</b> once you have reviews. Reserve <b>$50–$150/month</b> for promotion. Never promote a gig with zero reviews — it wastes budget; build reviews organically first.</li>
+      <li><b>Payouts:</b> Funds clear <b>14 days</b> after order completion (from the buyer's billing), then transfer to your withdrawal method (Payoneer/PayPal/bank). Weekly clearance keeps cash moving once volume grows.</li>
+      <li><b>Cash-flow buffer:</b> Because of the 14-day hold, keep <b>1–2 months of expected payouts</b> as working capital so promotion budgets and team salaries never stall between payout cycles.</li>
+      <li><b>Platform fees:</b> Fiverr takes <b>20%</b> of every order. Price services factoring in the fee (e.g., a £50 gig nets you £40). Don't let promotion spend exceed the margin after the 20% cut.</li>
+      <li><b>Allocation:</b> Spend extra promotion budget on a few well-performing gigs rather than spreading thin across all gigs — concentration beats dilution early on.</li>
+      <li><b>Currency &amp; tax:</b> Decide the settlement currency upfront (GBP/USD) and account for FX + local tax on withdrawals when planning monthly cash.</li>
+    </ul>
+  </div>
+
+  <div class="mistake"><b class="label">Common Mistakes</b><br>
+    Too many broad gigs, generic titles/descriptions, poor visuals, slow responses, pricing too high with zero reviews, or copying top sellers word-for-word.
+  </div>
+
+  <div class="card">
+    <span class="tag tag-fiverr">Fiverr</span>
+    <h3>Don'ts — Avoid Account Ban / Level Hit</h3>
+    <ul>
+      <li><b>Never take payments or contact buyers outside Fiverr</b> before an order — it's an instant ban trigger.</li>
+      <li><b>Don't ask for fake/5-star reviews, exchange reviews, or self-review</b> — review manipulation is aggressively detected and leads to restriction.</li>
+      <li><b>Avoid delivering through external links</b> (Google Drive uploads are fine; a personal payment/contact link is not).</li>
+      <li><b>Don't copy text, titles, or images from other sellers</b> — it flags plagiarism and can get gigs removed.</li>
+      <li><b>Never buy your own gig or use VPN/different accounts</b> to inflate stats — this triggers permanent bans.</li>
+      <li><b>Don't cancel orders or ask buyers to cancel</b> to fix mistakes — too many cancellations hit your response rate and level.</li>
+      <li><b>Avoid keyword stuffing</b> in titles/descriptions — it can trigger a gig review/removal.</li>
+    </ul>
+  </div>
+
+  <div class="win"><b class="label">Timeline</b> — Typical time to first order with solid optimization: <b>1–6 weeks</b>.</div>
+
+  <h2>2. UPWORK — YOU HUNT THE JOBS (PROPOSAL-BASED)</h2>
+  <p>Upwork is more competitive and has higher-paying potential, but requires active bidding. Connects are limited, so be selective.</p>
+
+  <div class="card">
+    <span class="tag tag-upwork">Upwork</span>
+    <h3>Profile Optimization</h3>
+    <ul>
+      <li><b>Title:</b> Specific + keywords clients search (e.g., "React Developer | SaaS Dashboards &amp; API Integrations" not "Full Stack Developer").</li>
+      <li><b>Overview:</b> Client-focused. Lead with problems you solve and results. Use short paragraphs + bullets. Include specialized profiles for different services.</li>
+      <li><b>Portfolio:</b> 3–6 strong samples with context (problem → your solution → measurable result). Even personal projects or redesigned work count if relevant.</li>
+      <li>Photo, skills (match job postings), certifications/tests if relevant, employment history with outcomes.</li>
+      <li>Aim for high <b>Job Success Score (JSS)</b> early by delivering excellently and asking for feedback.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="tag tag-upwork">Upwork</span>
+    <h3>Winning Proposals <span class="note">(key to contracts)</span></h3>
+    <ul>
+      <li>Apply only to jobs where you match <b>80%+</b> of requirements and budget fits your rate. Filter for payment-verified clients with hire history.</li>
+      <li>Submit fast (ideally within <b>15–60 minutes</b> of posting — higher reply rates).</li>
+      <li><b>Structure (keep under 150–250 words, scannable):</b>
+        <ol>
+          <li><b>Hook</b> (first 1–2 lines): Reference something specific from their post or their pain. Never start with "I am a… with X years."</li>
+          <li><b>Relevance:</b> 1–2 sentences connecting your exact experience.</li>
+          <li><b>Approach:</b> Brief bullets on how you'll solve it.</li>
+          <li><b>Proof:</b> One concrete result/number or portfolio link.</li>
+          <li><b>CTA:</b> Specific low-commitment next step or smart question (e.g., "Would a 15-min call this week work to clarify scope?").</li>
+        </ol>
+      </li>
+      <li>Personalize every one. Use their name if available. Mirror their language/tone.</li>
+      <li>Price competitively but not rock-bottom. Offer a small <b>paid starter milestone</b> for big projects to reduce risk.</li>
+      <li>Boost selectively only for high-fit, high-value jobs after filtering.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="tag tag-upwork">Upwork</span>
+    <h3>Additional Tips</h3>
+    <ul>
+      <li>Set job alerts with tight filters.</li>
+      <li>Track what wins and refine templates (but always customize).</li>
+      <li>After hire: communicate proactively, deliver early if possible, request reviews.</li>
+      <li>Specialize — generalists struggle more.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="tag tag-upwork">Upwork</span>
+    <h3>Funds Arrangement — Upwork (Connects, Fees &amp; Cash Flow)</h3>
+    <ul>
+      <li><b>Connects are your bidding credits:</b> Each proposal costs ~<b>4–16 Connects</b> (more for boosts/features and $0.15 each if you run out). At 5–10 proposals/day, budget <b>$60–$150/month</b> for Connects — buy in packs or a monthly plan; larger packs lower the per-connect cost.</li>
+      <li><b>Track connects per proposal:</b> Log how many connects each bid consumes and which ones get replies. Stop bidding on jobs that never respond — quality of bids beats volume.</li>
+      <li><b>Boosted proposals:</b> Boosting costs extra Connects per view. Only boost high-fit, high-value jobs after filtering, and cap boost spend to a set monthly ceiling.</li>
+      <li><b>Platform fees:</b> Upwork charges <b>10% freelancer service fee</b> on earnings (plus optional membership ~$15–20/month for more Connects + better support). Price including the fee.</li>
+      <li><b>Payouts:</b> Funds have a <b>5-day security period</b> after billing, then clear to your withdrawal method. Keep a cash buffer so you never run out of Connects mid-funnel.</li>
+      <li><b>Cash-flow buffer:</b> Keep <b>1–2 months of expected earnings</b> as working capital so connect purchases, tools, and BD salary continue even when a payout is pending.</li>
+    </ul>
+  </div>
+
+  <div class="mistake"><b class="label">Common Mistakes</b><br>
+    Mass generic proposals, applying to everything, long essays, leading with yourself, ignoring client history/budget, underpricing long-term, or slow replies.
+  </div>
+
+  <div class="card">
+    <span class="tag tag-upwork">Upwork</span>
+    <h3>Don'ts — Avoid Account Ban / JSS Hit</h3>
+    <ul>
+      <li><b>Never contact clients or take payments outside Upwork</b> before an active contract — it's a top cause of account suspension.</li>
+      <li><b>Don't bid on jobs you can't deliver</b> or copy-paste the same proposal — low acceptance/reply rates hurt your profile.</li>
+      <li><b>Avoid asking for feedback directly or offering anything in exchange</b> for reviews — review manipulation can trigger a ban.</li>
+      <li><b>Don't create multiple accounts or work around Connects limits</b> — duplicate accounts are permanently banned.</li>
+      <li><b>Never deliver late repeatedly or miss deadlines</b> — this drives down JSS and can get you restricted.</li>
+      <li><b>Don't use Upwork for one-off messaging</b> — all scope/budget conversations belong in an active contract.</li>
+      <li><b>Avoid chargebacks or disputes</b> — communicate clearly, use milestones, and document scope to prevent them.</li>
+    </ul>
+  </div>
+
+  <div class="win"><b class="label">Win Rates</b> — Improve dramatically with quality over quantity (top freelancers often win <b>25%+</b> of targeted proposals).</div>
+
+  <h2>3. LINKEDIN — RELATIONSHIP &amp; AUTHORITY BUILDING (HIGHEST LONG-TERM POTENTIAL)</h2>
+  <p>LinkedIn works best for higher-value B2B/contract work. It takes consistency (often 60–90 days for traction) but produces warmer, better-paying clients.</p>
+
+  <div class="card">
+    <span class="tag tag-linkedin">LinkedIn</span>
+    <h3>Profile Optimization</h3>
+    <ul>
+      <li><b>Headline:</b> Value formula — "I help [target clients] achieve [result] | [Skill/Niche]".
+        <div class="example">Example: "B2B SaaS Copywriter | I help software companies turn visitors into demo requests".</div>
+      </li>
+      <li><b>About section:</b> Client-focused story + results + CTA (e.g., "Open to new projects — DM me").</li>
+      <li><b>Experience:</b> Frame freelance work with outcomes and keywords.</li>
+      <li><b>Featured section:</b> Portfolio pieces, case studies, or lead magnet.</li>
+      <li>Skills, recommendations (ask past clients for specific outcome-focused ones), banner image that reinforces your offer.</li>
+      <li>Photo + professional banner.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="tag tag-linkedin">LinkedIn</span>
+    <h3>Getting Clients</h3>
+    <ul>
+      <li><b>Content:</b> Post 1–3x per week. Mix educational tips, mini case studies (Problem → Solution → Result), process insights, and occasional soft offers. Consistency &gt; perfection.</li>
+      <li><b>Engagement:</b> Daily 15–30 min commenting thoughtfully (3+ sentences adding value) on posts by ideal clients and industry peers. This builds visibility.</li>
+      <li><b>Outreach:</b>
+        <ol>
+          <li>Search for decision-makers ("looking for freelance [your service]", company titles like Marketing Manager + industry filters).</li>
+          <li>Personalized connection requests (reference something specific; no hard sell).</li>
+          <li>After connect: Value-first message (observation about their work + soft offer of insight).</li>
+          <li>Use Jobs section filtered for "Contract" / "Freelance" / remote.</li>
+        </ol>
+      </li>
+      <li><b>Warm network first:</b> Past colleagues, clients, mutual connections convert far better than pure cold outreach.</li>
+      <li>Ask for introductions and recommendations strategically.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="tag tag-linkedin">LinkedIn</span>
+    <h3>Email Outreach — Use a Custom Business Domain (not Gmail/Hotmail)</h3>
+    <p>When following up by email, send from a <b>personal business domain</b> (e.g., <b>imran@funavry.com</b>) — not a free address like <b>imran123@gmail.com</b>. A custom domain builds trust, improves deliverability, and looks professional to UK finance leads.</p>
+    <ul>
+      <li><b>Why it matters:</b> Gmail/Hotmail addresses look like a personal freelancer; a branded domain signals an established firm. UK clients often filter or ignore mail from free webmail in B2B contexts.</li>
+      <li><b>Setup (low cost):</b> Buy a domain (~$10–$12/year) and point <b>MX + SPF + DKIM + DMARC</b> records to Google Workspace (or Zoho/Microsoft) so your business email sends from <b>name@yourdomain.com</b>. Include a matching signature with logo, website, and professional title.</li>
+      <li><b>Warm up before outreach:</b> New domains land in spam easily. Send to existing contacts, set proper SPF/DKIM/DMARC, and send low volumes for the first 2–3 weeks before scaling cold outreach.</li>
+      <li><b>Send limits:</b> Cold outreach per address should stay low (<b>50–100/day</b>) to avoid spam flags. Use a dedicated mailbox (e.g., bd@yourdomain.com) for outreach so a domain reputation issue doesn't affect your main business inbox.</li>
+      <li><b>Best practice:</b> Personalized subject + short value-first body, plain text or light HTML, no attachments on first touch, and a clear single CTA (reply to this email / book a 15-min call).</li>
+      <li><b>Rule:</b> Always include a genuine unsubscribe/opt-out and honour it — UK data rules (and Gmail/Yahoo bulk-sender rules) penalize senders who don't.</li>
+    </ul>
+    <div class="example" style="font-style:normal"><b>Example signature:</b><br>
+    <b>Imran Ashraf</b><br>
+    Business Development — Funavry Technologies (Pvt) Ltd.<br>
+    imran@funavry.com | funavry.com | UK Bookkeeping, VAT &amp; Year-End Accounts</div>
+  </div>
+
+  <div class="card">
+    <span class="tag tag-linkedin">LinkedIn</span>
+    <h3>Google Scrape — Find LinkedIn Profiles &amp; Reach Out</h3>
+    <p>Use targeted Google searches to surface LinkedIn profiles of ideal clients, then convert them into connections and conversations. This finds decision-makers even when they don't post content.</p>
+    <ul>
+      <li><b>Build the search list.</b> Combine roles + industry + location + keywords in Google:
+        <div class="example">site:linkedin.com/in finance director bookkeeping UK<br>
+        site:linkedin.com/in "outsourced bookkeeping" UK accountant<br>
+        site:linkedin.com/in "ecommerce" "finance manager" VAT<br>
+        site:linkedin.com/pub accountant "management accounts" London</div>
+      </li>
+      <li><b>Harvest the results.</b> Copy the name, profile URL, title, and company into a lead sheet (spreadsheet / CRM). Target <b>30–60 profiles per week</b> per BD person.</li>
+      <li><b>Enrich the sheet.</b> For each lead, note: what their company does, one thing from their profile, and one likely pain point (e.g., no in-house accountant, seasonal VAT deadlines).</li>
+      <li><b>Send personalized connection requests.</b> Reference something specific from their profile — never a generic invite:
+        <div class="example">"Hi James — I saw you handle finance for a growing e-commerce brand. I work with UK brands on Xero bookkeeping and VAT returns; would be good to connect."</div>
+      </li>
+      <li><b>After acceptance:</b> Wait 1–2 days, then send a value-first message (an insight, a free checklist, or a relevant observation — not a sales pitch). Offer a free 15-min scope call.</li>
+      <li><b>Rules:</b> Respect LinkedIn's limits (~25–30 invitations/day to avoid "Connection Request Limit"), never spam the same message, and pause if LinkedIn shows a warning.</li>
+      <li><b>Track results.</b> Acceptance rate, replies, and calls. Double down on the search patterns and message templates that work.</li>
+    </ul>
+    <div class="example" style="font-style:normal"><b>Weekly routine:</b> Mon/Tue scrape + enrich 30 profiles → Wed/Thu send 25–30 invites → Fri follow up + book calls. Expect <b>15–25% acceptance</b> on targeted invites.</div>
+
+    <h4>Automate It with n8n (no-code)</h4>
+    <p>n8n can do the repetitive parts of the lead pipeline in the background, so the BD person only reviews and personalizes before sending.</p>
+    <ul>
+      <li><b>What n8n is:</b> A no-code workflow tool that connects apps and runs steps on a schedule (self-hosted or cloud). It handles scraping lookups, spreadsheets, and messaging without manual copy-paste.</li>
+      <li><b>Recommended workflow (n8n pipeline):</b>
+        <ol>
+          <li><b>Trigger</b> — Daily or weekly schedule node to start the run.</li>
+          <li><b>Scrape</b> — Use an HTTP Request node to hit a search/API (e.g., Google Custom Search JSON API, SerpAPI, or Apify Google Search scraper) with your `site:linkedin.com/in ...` query list.</li>
+          <li><b>Store leads</b> — Google Sheets node: append name, profile URL, title, company, and source query to the lead sheet (auto-dedupe by URL).</li>
+          <li><b>Enrich (optional)</b> — AI/OpenAI node: draft a short personalization hook per lead from title + company (BD person still reviews before sending).</li>
+          <li><b>Notify</b> — Slack/Email node: alert the BD person that N new leads are ready to review each morning.</li>
+        </ol>
+      </li>
+      <li><b>Where the human stays:</b> n8n collects and organizes, but a human <b>must</b> approve and personalize each connection request. Never automate sending invites directly — it risks LinkedIn blocks.</li>
+      <li><b>Keep within limits:</b> n8n queues leads, but sending stays manual and capped at ~25–30 invitations/day per account.</li>
+      <li><b>Extension:</b> Same pipeline works for Upwork job alerts and email finders (e.g., Apify email scraper → enrichment → CRM) later.</li>
+    </ul>
+    <div class="example" style="font-style:normal"><b>Result:</b> Instead of 2–3 hours of manual copying, the BD person spends <b>30–45 min/day</b> reviewing n8n-prepared leads and sending personalized invites.</div>
+  </div>
+
+  <div class="card">
+    <span class="tag tag-linkedin">LinkedIn</span>
+    <h3>Routine Example <span class="note">(sustainable)</span></h3>
+    <div class="routine">
+      <div class="ritem"><b>5–10</b>Personalized connection requests / day</div>
+      <div class="ritem"><b>3–5</b>Meaningful comments on relevant posts</div>
+      <div class="ritem"><b>1</b>Solid post per week</div>
+      <div class="ritem"><b>Follow up</b>On conversations</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="tag tag-linkedin">LinkedIn</span>
+    <h3>Funds Arrangement — LinkedIn (Premium &amp; Automation Costs)</h3>
+    <ul>
+      <li><b>Basic profile is free</b> — do not pay anything until organic outreach is consistently returning calls. Avoid "Premium first" mindset; it doesn't fix a weak profile.</li>
+      <li><b>Sales Navigator</b> (~$99/month) or <b>Recruiter Lite</b>: unlocks advanced lead filters, saved searches, and InMail credits. Worth it only when manual search becomes the bottleneck at scale.</li>
+      <li><b>Premium Career / Premium Business (~$30–$50/month):</b> adds InMail and "who viewed you" — only subscribe if the specific feature (InMail outreach) is actively used.</li>
+      <li><b>n8n / scraping costs</b> for the Google Scrape workflow: self-hosted ~$10–$20/month (small VPS) or a paid cloud tier. Keeps lead research automated without monthly per-seat SaaS fees.</li>
+      <li><b>Additional data tools (optional):</b> Apify/SerpAPI scraping credits or email finders add $20–$50/month — only when lead volume justifies it.</li>
+      <li><b>Set a monthly cap</b> on any paid LinkedIn/n8n tier and upgrade only when it pays for itself in booked calls. Track cost-per-booked-call to decide upgrades.</li>
+    </ul>
+  </div>
+
+  <div class="mistake"><b class="label">Common Mistakes</b><br>
+    Treating profile like a résumé only, connecting without notes, pitching immediately, inconsistent activity, or targeting everyone instead of a clear ideal client.
+  </div>
+
+  <div class="card">
+    <span class="tag tag-linkedin">LinkedIn</span>
+    <h3>Don'ts — Avoid Account Restriction / Profile Hit</h3>
+    <ul>
+      <li><b>Never exceed invite limits</b> (~25–30 connection requests/day) — LinkedIn throttles or restricts accounts that send too many invites.</li>
+      <li><b>Don't send the same message to many people</b> or paste identical connection notes — spam detection flags repetitive outreach.</li>
+      <li><b>Avoid pitching in the connection request</b> — it gets you ignored and, done at scale, reported as spam.</li>
+      <li><b>Never buy followers, use bots, or automate invites</b> — automated tools (including aggressive n8n botting) lead to bans. Keep automation to research/lead prep only.</li>
+      <li><b>Don't scrape profiles at high volume with automated tools</b> — respect rate limits; heavy scraping can block your account or IP.</li>
+      <li><b>Avoid posting/connecting with fake accounts</b> or using multiple accounts to boost reach.</li>
+      <li><b>Never use "bait" headlines or deceptive offers</b> — flagged content reduces reach and can lead to restrictions.</li>
+    </ul>
+  </div>
+
+  <h2>4. CROSS-PLATFORM &amp; GENERAL TIPS FOR SUCCESS</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:24%">Principle</th>
+        <th style="width:76%">What to Do</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>Specialize early</b></td>
+        <td>One clear niche/service beats "I do everything."</td>
+      </tr>
+      <tr>
+        <td><b>Build proof</b></td>
+        <td>Portfolio (even mock), testimonials, results with numbers. Over-deliver early.</td>
+      </tr>
+      <tr>
+        <td><b>Pricing strategy</b></td>
+        <td>Start accessible for reviews/momentum, then raise. Research market rates. Never race solely to the bottom.</td>
+      </tr>
+      <tr>
+        <td><b>Communication</b></td>
+        <td>Fast, clear, professional. Set expectations and boundaries.</td>
+      </tr>
+      <tr>
+        <td><b>Contracts &amp; protection</b></td>
+        <td>Always use platform tools or simple written agreements (scope, payments, revisions, timeline).</td>
+      </tr>
+      <tr>
+        <td><b>Track &amp; iterate</b></td>
+        <td>Note what gets replies/orders and double down. Spend more time on the platform(s) showing results.</td>
+      </tr>
+      <tr>
+        <td><b>Mindset</b></td>
+        <td>Treat it like a business. Consistency for 30–90 days usually produces traction. Diversify eventually (don't rely on one platform).</td>
+      </tr>
+      <tr>
+        <td><b>Avoid</b></td>
+        <td>Incomplete profiles, generic messaging, over-promising, poor visuals, inactivity, or ignoring feedback.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="card">
+    <span class="tag tag-mix">All Platforms</span>
+    <h3>Cross-Platform Don'ts — Keep Every Account Safe</h3>
+    <ul>
+      <li><b>Never share contact details in profile text/URLs</b> that break platform ToS — always use platform messaging until an order/contract exists.</li>
+      <li><b>Don't use one IP/VPN to run many accounts at once</b> — same-machine duplicate accounts are flagged and banned.</li>
+      <li><b>Avoid charging clients outside the platform</b> — it risks both ban and payment disputes. Stay on-platform while building trust.</li>
+      <li><b>Never promise guaranteed results or use misleading reviews</b> — policy violations lead to profile restrictions.</li>
+      <li><b>Don't ignore platform warnings</b> — a warning is your chance to correct behavior before a ban.</li>
+      <li><b>Avoid sudden high-volume activity</b> from a new account (hundreds of invites/proposals in a day) — it looks like automation.</li>
+    </ul>
+  </div>
+
+  <div class="win"><b class="label">Bottom Line</b><br>
+    Start with one platform and master its basics before spreading thin. Optimize profile/gigs thoroughly first, then focus on daily actions (proposals, requests, outreach, content). Many freelancers land their first paid work within weeks with focused effort; scaling to consistent contracts takes ongoing optimization and delivery excellence.<br><br>
+    <b>Focus on solving real client problems with visible proof, and the contracts follow.</b>
+  </div>
+
+</div>
+
+<script>
+  function toggleStretch() {
+    var page = document.querySelector('.page');
+    var btn = document.getElementById('stretchBtn');
+    if (page.style.maxWidth === 'none') {
+      page.style.maxWidth = '960px';
+      page.style.padding = '60px 72px 64px';
+      btn.textContent = '↔ Stretch width';
+    } else {
+      page.style.maxWidth = 'none';
+      page.style.padding = '60px 96px 64px';
+      btn.textContent = '↔ Shrink width';
+    }
+  }
+</script>
+
+</body>
+</html>

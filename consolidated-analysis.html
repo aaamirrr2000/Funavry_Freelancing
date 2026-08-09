@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consolidated Analytics — UK Order Data</title>
+<style>
+  :root {
+    --ink: #1f1f1f;
+    --muted: #555555;
+    --rule: #b9b9b9;
+    --accent: #0b5394;
+    --page: #ffffff;
+    --blue: #0b5394;
+    --teal: #0f7b7b;
+    --green: #2e7d32;
+    --amber: #b8860b;
+    --red: #b3261e;
+    --gray: #6b7683;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #e8eaed;
+    font-family: Calibri, "Segoe UI", Candara, Tahoma, sans-serif;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    background: #f6f7f8;
+    border-bottom: 1px solid #cfd2d6;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .toolbar .app-title { font-weight: 600; color: var(--ink); }
+  .toolbar .spacer { flex: 1; }
+  .toolbar a {
+    font-size: 13px;
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .toolbar a:hover { text-decoration: underline; }
+  .toolbar button {
+    font-family: inherit;
+    font-size: 13px;
+    padding: 6px 14px;
+    border: 1px solid #b9bec4;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+    color: #333;
+  }
+  .toolbar button:hover { background: #eef1f4; }
+  .toolbar .btnlink {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border: 1px solid #b9bec4;
+    border-radius: 4px;
+    background: #fff;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .toolbar .btnlink:hover { background: #eef1f4; }
+  .page {
+    width: 100%;
+    max-width: 960px;
+    margin: 28px auto;
+    background: var(--page);
+    padding: 60px 72px 64px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.18);
+    min-height: 900px;
+  }
+  h1 {
+    font-size: 26px;
+    margin: 0 0 2px;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  .subtitle { font-size: 15px; color: var(--muted); margin-bottom: 6px; }
+  .org { font-size: 13px; color: var(--muted); margin-bottom: 2px; }
+  hr.rule {
+    border: none;
+    border-top: 2px solid var(--ink);
+    margin: 18px 0 22px;
+  }
+  h2 {
+    font-size: 18px;
+    margin: 30px 0 10px;
+    color: var(--accent);
+    border-bottom: 1px solid #cfd8e3;
+    padding-bottom: 5px;
+  }
+  h3 { font-size: 15px; margin: 20px 0 8px; color: var(--ink); }
+  h4 { font-size: 13.5px; margin: 16px 0 6px; color: var(--ink); }
+  p { margin: 10px 0; }
+  .charter-box {
+    border: 1px solid var(--rule);
+    background: #fafbfc;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  .charter-box .label {
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .charter-box p { margin: 6px 0; }
+  table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border: 1px solid #9aa4ae;
+    margin: 12px 0 20px;
+    font-size: 13px;
+  }
+  th, td {
+    border: 1px solid #9aa4ae;
+    padding: 10px 12px;
+    vertical-align: top;
+    text-align: left;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+  th { background: #dbe5f0; color: #16324a; font-weight: 700; }
+  td.num { text-align: right; white-space: nowrap; }
+  td.amt { text-align: right; white-space: normal; }
+  tbody tr:nth-child(even) { background: #f7f9fb; }
+  .total-row { background: #eef1f4 !important; font-weight: 700; }
+  .note { font-size: 12px; color: var(--muted); margin-top: -8px; }
+  .pos { color: var(--green); font-weight: 700; }
+  .neg { color: var(--red); font-weight: 700; }
+
+  .action-list { list-style: none; margin: 10px 0 20px; padding: 0; counter-reset: act; }
+  .plain-list { margin: 10px 0 20px; padding-left: 22px; }
+  .plain-list li { margin: 6px 0; font-size: 13px; }
+  .sub { font-size: 12px; color: var(--muted); }
+  .action-list li {
+    counter-increment: act;
+    position: relative;
+    border: 1px solid #cfd3d8;
+    border-radius: 6px;
+    background: #fafbfc;
+    padding: 12px 16px 12px 52px;
+    margin: 8px 0;
+    font-size: 13px;
+  }
+  .action-list li::before {
+    content: counter(act);
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .action-list li b.title { display: block; color: var(--ink); font-size: 13px; }
+  .action-list li .act-detail { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .action-list li .act-where { color: var(--green); font-weight: 700; font-size: 11px; margin-top: 3px; }
+  .act-why {
+    border: 1px solid #cfd3d8;
+    border-left: 4px solid var(--accent);
+    background: #fafbfc;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 12px 0 20px;
+    font-size: 13px;
+  }
+  .act-why .label {
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* ----- Charts (CSS-only) ----- */
+  .chart-card {
+    border: 1px solid #cfd3d8;
+    border-radius: 6px;
+    padding: 14px 16px 10px;
+    margin: 12px 0 20px;
+    background: #fff;
+  }
+  .chart-card h4 {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .bar-v-wrap {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: 18px;
+    height: 220px;
+    padding: 0 8px;
+  }
+  .bar-v {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+  }
+  .bar-v .val {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .bar-v .grow {
+    font-size: 10px;
+    color: var(--green);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .bar-v .rect {
+    width: 100%;
+    max-width: 64px;
+    border-radius: 4px 4px 0 0;
+    background: var(--blue);
+  }
+  .bar-v .lbl {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .bar-h {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0;
+    font-size: 12px;
+  }
+  .bar-h .blabel { width: 130px; text-align: right; color: var(--ink); font-weight: 600; }
+  .bar-h .btrack { flex: 1; background: #eef1f4; border-radius: 4px; height: 22px; position: relative; }
+  .bar-h .bfill { height: 22px; border-radius: 4px; background: var(--blue); display: flex; align-items: center; justify-content: flex-end; }
+  .bar-h .bval {
+    position: absolute;
+    right: 6px;
+    top: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 18px;
+  }
+  .bar-h .bpct { width: 60px; text-align: left; color: var(--muted); }
+  .legend-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 11px;
+    color: var(--muted);
+    margin: 4px 0 12px;
+  }
+  .legend-inline span { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+  .c-blue { background: #0b5394; }
+  .c-teal { background: #0f7b7b; }
+  .c-green { background: #2e7d32; }
+  .c-amber { background: #b8860b; }
+  .c-red { background: #b3261e; }
+  .c-gray { background: #9aa4ae; }
+  .t-blue { color: #0b5394; }
+  .t-teal { color: #0f7b7b; }
+  .t-green { color: #2e7d32; }
+  .t-amber { color: #b8860b; }
+  .t-red { color: #b3261e; }
+  .t-gray { color: #9aa4ae; }
+
+  .legend-tax {
+    margin: 22px 0 4px;
+    border: 1px solid #cfd3d8;
+    border-radius: 6px;
+    background: #fafbfc;
+    padding: 12px 16px 14px;
+  }
+  .legend-tax h4 {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    margin: 0 0 10px;
+  }
+  .legend-tax-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 8px 18px;
+  }
+  .legend-tax-grid .lt-item {
+    display: flex;
+    gap: 8px;
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .legend-tax-grid .lt-item .lt-name { font-weight: 700; white-space: nowrap; }
+  .legend-tax-grid .lt-item .lt-type { color: var(--accent); font-weight: 600; }
+  .legend-tax-grid .lt-item .lt-desc { color: var(--muted); }
+  .legend-tax-grid .lt-item .lt-desc-detail { display: block; font-size: 10.5px; color: #445; margin-top: 2px; padding-left: 2px; }
+
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 12px 0 20px;
+  }
+  .kpi {
+    border: 1px solid #cfd3d8;
+    border-radius: 6px;
+    padding: 12px 14px;
+    background: #fafbfc;
+    text-align: center;
+  }
+  .kpi .kval { font-size: 20px; font-weight: 700; color: var(--accent); }
+  .kpi .klbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .kpi .ksub { font-size: 10px; color: var(--green); font-weight: 700; }
+
+  .action-table td.prio { white-space: nowrap; }
+  .chip {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 5px;
+    border: 1px solid #d4d4d4;
+    background: #ececec;
+    color: #555;
+  }
+  .chip-fiverr { background: #d9f2e0; color: #15602e; border-color: #a9dcb8; }
+  .chip-upwork { background: #dbe7fb; color: #0b3d91; border-color: #a9c6ea; }
+  .chip-linkedin { background: #d4f0f0; color: #0a5252; border-color: #9fd6d6; }
+
+  .city-tab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent);
+    background: linear-gradient(90deg, #dce8f5, #eef2f7);
+    border: 1px solid #c2cdd8;
+    border-left: 5px solid var(--accent);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-top: 26px;
+  }
+  .city-rank {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .city-meta { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .city-meta b { color: var(--ink); }
+  .city-sub {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: #445;
+    background: #f2f5f8;
+    border: 1px solid #cfd3d8;
+    border-bottom: none;
+    padding: 7px 12px;
+    margin: 14px 0 0;
+  }
+  .city-sub + table { margin-top: 0; }
+
+  .mini-cell { min-width: 132px; }
+  .mini-chart { margin-bottom: 1px; }
+  .mini-chart svg { display: block; width: 100px; height: 46px; }
+  .mini-line { stroke: var(--accent); stroke-width: 2; fill: none; }
+  .mini-dot { fill: var(--accent); }
+  .mini-axis { stroke: #c9cfd6; stroke-width: 1; }
+  .mini-pct { font-size: 7px; fill: #555; text-anchor: middle; }
+  .mini-line-pro { stroke: #e07b39; stroke-width: 2; fill: none; stroke-dasharray: 4 3; }
+  .mini-dot-pro { fill: #e07b39; }
+  .mini-pct-pro { font-size: 7px; fill: #e07b39; font-weight: 700; text-anchor: middle; }
+  .mini-ys {
+    position: relative;
+    width: 100px;
+    height: 10px;
+    font-size: 8px;
+    color: var(--muted);
+  }
+  .mini-ys span {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+  }
+  .mini-ys span:nth-child(1) { left: 11.1%; }
+  .mini-ys span:nth-child(2) { left: 35.6%; }
+  .mini-ys span:nth-child(3) { left: 60%; }
+  .mini-ys span:nth-child(4) { left: 84.4%; }
+  .mini-grow { font-size: 10px; font-weight: 700; color: var(--green); white-space: nowrap; }
+
+  .mini-prob { display: inline-flex; align-items: center; }
+  .mini-prob-val {
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    padding: 2px 8px;
+    border-radius: 9px;
+    color: #fff;
+  }
+  .prob-high { background: var(--green); }
+  .prob-mid { background: var(--amber); }
+  .prob-low { background: var(--red); }
+
+  .kpi-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+    gap: 12px;
+    margin: 14px 0 20px;
+  }
+  .kpi-card {
+    border: 1px solid #cfd3d8;
+    border-radius: 8px;
+    background: #fafbfc;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .kpi-card .kpi-ic { font-size: 20px; line-height: 1; }
+  .kpi-card .kpi-title { font-size: 12.5px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+  .kpi-card .kpi-vol { font-size: 10.5px; font-weight: 700; color: var(--accent); }
+  .kpi-card .kpi-desc { font-size: 10.5px; color: var(--muted); line-height: 1.4; flex: 1; }
+  .kpi-card .kpi-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .kpi-card .kpi-grow { font-size: 12px; font-weight: 800; color: var(--green); white-space: nowrap; }
+  .kpi-card .kpi-win {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #fff;
+    padding: 2px 9px;
+    border-radius: 9px;
+    white-space: nowrap;
+  }
+  .kpi-win-high { background: var(--green); }
+  .kpi-win-mid { background: var(--amber); }
+  .kpi-win-low { background: var(--red); }
+
+  .cmp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+    margin: 14px 0 20px;
+  }
+  .cmp-card {
+    border: 1px solid #cfd3d8;
+    border-radius: 8px;
+    padding: 14px 16px;
+    background: #fafbfc;
+  }
+  .cmp-card h5 { margin: 0 0 4px; font-size: 13px; font-weight: 700; }
+  .cmp-card .cmp-sub { font-size: 10.5px; color: var(--muted); margin-bottom: 8px; }
+  .cmp-card .cmp-line {
+    font-size: 12px;
+    color: var(--ink);
+    padding: 5px 0;
+    border-top: 1px dashed #dfe3e8;
+  }
+  .cmp-card .cmp-line b { color: var(--accent); }
+  .cmp-card .cmp-line .cmp-val { float: right; font-weight: 700; }
+  .cmp-high { border-color: #c8d9c4; background: #f2f8f0; }
+  .cmp-high h5 { color: var(--green); }
+  .pkv { font-size: 11px; font-weight: 700; color: var(--green); white-space: nowrap; }
+
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .page { box-shadow: none; max-width: none; margin: 0; min-height: 0; padding: 0; }
+    h2, h3 { page-break-after: avoid; }
+    .page h2:not(:first-of-type) { page-break-before: always; }
+    table { page-break-inside: auto; }
+    tr { page-break-inside: avoid; }
+    .charter-box { page-break-inside: avoid; }
+    .chart-card { page-break-inside: avoid; }
+    .city-tab { page-break-after: avoid; page-break-before: always; }
+    .mini-cell { min-width: 0; }
+    .mini-chart svg { width: 100%; height: auto; }
+    .legend-tax { page-break-before: always; }
+  }
+  @page { size: A4 portrait; margin: 12mm 12mm; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span class="app-title">Order Data Analytics</span>
+  <span>— Tables, Charts &amp; Action Items</span>
+  <span class="spacer"></span>
+  <a class="btnlink" href="tips-and-tricks.html">Tips &amp; Tricks →</a>
+  <button id="stretchBtn" onclick="toggleStretch()">↔ Stretch width</button>
+  <button onclick="window.print()">Print / Save as PDF</button>
+</div>
+
+<div class="page">
+
+  <h1>ORDER DATA ANALYTICS</h1>
+  <div class="subtitle"><b>Client Acquisition Performance — 2023 to 2026</b></div>
+  <div class="org">Funavry Technologies (Private) Ltd. — Derived from platform order data</div>
+
+  <hr class="rule">
+
+  <h2>TARGET OPPORTUNITY &amp; COST ANALYSIS — WHERE TO GET THE MOST CLIENTS</h2>
+
+  <div class="kpi-bar">
+    <div class="kpi-card">
+      <div class="kpi-ic">&#128119;</div>
+      <div class="kpi-title">Construction Industry Scheme (CIS)</div>
+      <div class="kpi-vol">˜ 7,050 orders</div>
+      <div class="kpi-desc">20%/30% deductions on subcontractor payments passed to HMRC; recovered via SA100.</div>
+      <div class="kpi-foot">
+        <span class="kpi-grow">+50% growth</span>
+        <span class="kpi-win kpi-win-high">70% win</span>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-ic">&#129534;</div>
+      <div class="kpi-title">Income Tax — Self-Assessment (SA100)</div>
+      <div class="kpi-vol">˜ 16,980 orders</div>
+      <div class="kpi-desc">Annual HMRC return for sole traders, freelancers &amp; directors — largest volume segment.</div>
+      <div class="kpi-foot">
+        <span class="kpi-grow">+50% growth</span>
+        <span class="kpi-win kpi-win-high">69% win</span>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-ic">&#128221;</div>
+      <div class="kpi-title">Statutory Add-ons &amp; CS01</div>
+      <div class="kpi-vol">˜ 7,720 orders</div>
+      <div class="kpi-desc">Annual confirmation statement &amp; statutory filings — low-effort recurring add-on to every LTD client.</div>
+      <div class="kpi-foot">
+        <span class="kpi-grow">+89% growth</span>
+        <span class="kpi-win kpi-win-high">65% win</span>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-ic">&#128176;</div>
+      <div class="kpi-title">VAT / Making Tax Digital (MTD VAT)</div>
+      <div class="kpi-vol">˜ 15,190 orders</div>
+      <div class="kpi-desc">Quarterly MTD-compliant VAT returns via HMRC-compatible software — fastest-growing core line.</div>
+      <div class="kpi-foot">
+        <span class="kpi-grow">+93% growth</span>
+        <span class="kpi-win kpi-win-mid">60% win</span>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-ic">&#128200;</div>
+      <div class="kpi-title">VAT / MTD + Payroll</div>
+      <div class="kpi-vol">˜ 2,370 orders</div>
+      <div class="kpi-desc">Quarterly MTD VAT returns plus PAYE payroll for restaurants, coffee shops &amp; logistics firms.</div>
+      <div class="kpi-foot">
+        <span class="kpi-grow">+93% growth</span>
+        <span class="kpi-win kpi-win-mid">55% win</span>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-ic">&#127968;</div>
+      <div class="kpi-title">Property Income (SA105) + CGT + Scottish Taxes</div>
+      <div class="kpi-vol">˜ 1,350 orders</div>
+      <div class="kpi-desc">Landlord returns on rental income (SA105), Capital Gains Tax on disposals, Scottish Income Tax rates.</div>
+      <div class="kpi-foot">
+        <span class="kpi-grow">+50% growth</span>
+        <span class="kpi-win kpi-win-mid">50% win</span>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-ic">&#127970;</div>
+      <div class="kpi-title">Corporation Tax (CT600) + SEIS/EIS</div>
+      <div class="kpi-vol">˜ 5,710 orders</div>
+      <div class="kpi-desc">Annual Company Tax Return with iXBRL accounts + SEIS/EIS investor reliefs for SME/Private Ltd.</div>
+      <div class="kpi-foot">
+        <span class="kpi-grow">+35% growth</span>
+        <span class="kpi-win kpi-win-mid">45% win</span>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-ic">&#128161;</div>
+      <div class="kpi-title">Advisory — Fractional CFO / Cash Flow</div>
+      <div class="kpi-vol">˜ 2,290 orders</div>
+      <div class="kpi-desc">Cash-flow forecasting, management accounts &amp; strategic CFO support (not a statutory tax); premium Tier 3 lane.</div>
+      <div class="kpi-foot">
+        <span class="kpi-grow">+44% growth</span>
+        <span class="kpi-win kpi-win-low">35% win</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Win probability is the <b>volume-weighted average</b> of the target segments grouped under each service family — e.g. Self-Assessment (SA100) = (13,270 orders × 70% + 3,710 orders × 65%) ÷ 16,980 orders ˜ 69%.</p>
+
+  <h3>Consolidated Opportunity Grid — All UK (2026 base)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:3%">#</th>
+        <th style="width:16%">Target Segment</th>
+        <th style="width:16%">Business Types</th>
+        <th style="width:19%">Tax &amp; Service Focus</th>
+        <th class="num" style="width:10%">Est. Volume (2026 base)</th>
+        <th style="width:13%">Platform</th>
+        <th style="width:15%">Growth Trend (2023&ndash;26)</th>
+        <th style="width:8%">Win Prob.</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td><b>Freelancers &amp; Sole Traders</b></td>
+        <td>Sole traders, gig-economy, freelancers</td>
+        <td><b class="t-blue">Income Tax via Self-Assessment (SA100)</b></td>
+        <td class="num">&asymp; 13,270</td>
+        <td><span class="chip chip-fiverr">Fiverr</span></td>
+        
+        <td class="mini-cell"><div class="mini-chart">
+            <svg viewBox="0 0 90 50"><line class="mini-axis" x1="4" y1="46" x2="86" y2="46"/><polyline class="mini-line" points="10,24.7 32,21.6 54,17.7"/><polyline class="mini-line-pro" points="54,17.7 76,14"/><circle class="mini-dot" cx="10" cy="24.7" r="2"/><circle class="mini-dot" cx="32" cy="21.6" r="2"/><circle class="mini-dot" cx="54" cy="17.7" r="2"/><circle class="mini-dot-pro" cx="76" cy="14" r="2.4"/><text class="mini-pct" x="10" y="20.5">100</text><text class="mini-pct" x="32" y="17.5">114</text><text class="mini-pct" x="54" y="13.5">133</text><text class="mini-pct-pro" x="76" y="10">150</text></svg>
+            <div class="mini-ys"><span>'23</span><span>'24</span><span>'25</span><span>'26</span></div>
+          </div>
+          <span class="mini-grow">+50%</span></td>
+        <td>
+          <div class="mini-prob"><span class="mini-prob-val prob-high">70%</span>
+          
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td><b>Contractors &amp; Freelancers</b></td>
+        <td>Contractors, digital/media freelancers</td>
+        <td><b class="t-blue">Construction Industry Scheme (CIS) + SA100</b></td>
+        <td class="num">&asymp; 7,050</td>
+        <td><span class="chip chip-fiverr">Fiverr</span></td>
+        
+        <td class="mini-cell"><div class="mini-chart">
+            <svg viewBox="0 0 90 50"><line class="mini-axis" x1="4" y1="46" x2="86" y2="46"/><polyline class="mini-line" points="10,24.7 32,21.6 54,17.7"/><polyline class="mini-line-pro" points="54,17.7 76,14"/><circle class="mini-dot" cx="10" cy="24.7" r="2"/><circle class="mini-dot" cx="32" cy="21.6" r="2"/><circle class="mini-dot" cx="54" cy="17.7" r="2"/><circle class="mini-dot-pro" cx="76" cy="14" r="2.4"/><text class="mini-pct" x="10" y="20.5">100</text><text class="mini-pct" x="32" y="17.5">114</text><text class="mini-pct" x="54" y="13.5">133</text><text class="mini-pct-pro" x="76" y="10">150</text></svg>
+            <div class="mini-ys"><span>'23</span><span>'24</span><span>'25</span><span>'26</span></div>
+          </div>
+          <span class="mini-grow">+50%</span></td>
+        <td>
+          <div class="mini-prob"><span class="mini-prob-val prob-high">70%</span>
+          
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td><b>LTD Companies — Statutory Add-ons</b></td>
+        <td>Established SMEs, professional firms</td>
+        <td><b class="t-blue">Statutory Add-ons &amp; CS01</b></td>
+        <td class="num">&asymp; 7,720</td>
+        <td><span class="chip chip-fiverr">Fiverr</span></td>
+        
+        <td class="mini-cell"><div class="mini-chart">
+            <svg viewBox="0 0 90 50"><line class="mini-axis" x1="4" y1="46" x2="86" y2="46"/><polyline class="mini-line" points="10,29.1 32,24.6 54,19.1"/><polyline class="mini-line-pro" points="54,19.1 76,14"/><circle class="mini-dot" cx="10" cy="29.1" r="2"/><circle class="mini-dot" cx="32" cy="24.6" r="2"/><circle class="mini-dot" cx="54" cy="19.1" r="2"/><circle class="mini-dot-pro" cx="76" cy="14" r="2.4"/><text class="mini-pct" x="10" y="24.5">100</text><text class="mini-pct" x="32" y="20">127</text><text class="mini-pct" x="54" y="14.5">159</text><text class="mini-pct-pro" x="76" y="10">189</text></svg>
+            <div class="mini-ys"><span>'23</span><span>'24</span><span>'25</span><span>'26</span></div>
+          </div>
+          <span class="mini-grow">+89%</span></td>
+        <td>
+          <div class="mini-prob"><span class="mini-prob-val prob-high">65%</span>
+          
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td><b>E-commerce &amp; Agencies</b></td>
+        <td>Online sellers, digital/creative agencies</td>
+        <td><b class="t-blue">VAT / Making Tax Digital (MTD VAT)</b></td>
+        <td class="num">&asymp; 15,190</td>
+        <td><span class="chip chip-upwork">Upwork</span></td>
+        
+        <td class="mini-cell"><div class="mini-chart">
+            <svg viewBox="0 0 90 50"><line class="mini-axis" x1="4" y1="46" x2="86" y2="46"/><polyline class="mini-line" points="10,29.4 32,25.3 54,19.3"/><polyline class="mini-line-pro" points="54,19.3 76,14"/><circle class="mini-dot" cx="10" cy="29.4" r="2"/><circle class="mini-dot" cx="32" cy="25.3" r="2"/><circle class="mini-dot" cx="54" cy="19.3" r="2"/><circle class="mini-dot-pro" cx="76" cy="14" r="2.4"/><text class="mini-pct" x="10" y="25">100</text><text class="mini-pct" x="32" y="21">125</text><text class="mini-pct" x="54" y="15.2">161</text><text class="mini-pct-pro" x="76" y="10">193</text></svg>
+            <div class="mini-ys"><span>'23</span><span>'24</span><span>'25</span><span>'26</span></div>
+          </div>
+          <span class="mini-grow">+93%</span></td>
+        <td>
+          <div class="mini-prob"><span class="mini-prob-val prob-mid">60%</span>
+          
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td><b>Food &amp; Drink / Logistics</b></td>
+        <td>Restaurants, coffee shops, logistics</td>
+        <td><b class="t-blue">VAT / MTD VAT + Payroll</b></td>
+        <td class="num">&asymp; 2,370</td>
+        <td><span class="chip chip-fiverr">Fiverr</span> / <span class="chip chip-upwork">Upwork</span></td>
+        
+        <td class="mini-cell"><div class="mini-chart">
+            <svg viewBox="0 0 90 50"><line class="mini-axis" x1="4" y1="46" x2="86" y2="46"/><polyline class="mini-line" points="10,29.4 32,25.3 54,19.3"/><polyline class="mini-line-pro" points="54,19.3 76,14"/><circle class="mini-dot" cx="10" cy="29.4" r="2"/><circle class="mini-dot" cx="32" cy="25.3" r="2"/><circle class="mini-dot" cx="54" cy="19.3" r="2"/><circle class="mini-dot-pro" cx="76" cy="14" r="2.4"/><text class="mini-pct" x="10" y="25">100</text><text class="mini-pct" x="32" y="21">125</text><text class="mini-pct" x="54" y="15.2">161</text><text class="mini-pct-pro" x="76" y="10">193</text></svg>
+            <div class="mini-ys"><span>'23</span><span>'24</span><span>'25</span><span>'26</span></div>
+          </div>
+          <span class="mini-grow">+93%</span></td>
+        <td>
+          <div class="mini-prob"><span class="mini-prob-val prob-high">70%</span>
+          
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td><b>Landlords &amp; Holiday Lets</b></td>
+        <td>Property landlords, holiday-let owners</td>
+        <td><b class="t-blue">Property Income (SA105) + CGT + Scottish Taxes</b></td>
+        <td class="num">&asymp; 1,350</td>
+        <td><span class="chip chip-linkedin">LinkedIn</span> / <span class="chip chip-fiverr">Fiverr</span></td>
+        
+        <td class="mini-cell"><div class="mini-chart">
+            <svg viewBox="0 0 90 50"><line class="mini-axis" x1="4" y1="46" x2="86" y2="46"/><polyline class="mini-line" points="10,24.7 32,21.6 54,17.7"/><polyline class="mini-line-pro" points="54,17.7 76,14"/><circle class="mini-dot" cx="10" cy="24.7" r="2"/><circle class="mini-dot" cx="32" cy="21.6" r="2"/><circle class="mini-dot" cx="54" cy="17.7" r="2"/><circle class="mini-dot-pro" cx="76" cy="14" r="2.4"/><text class="mini-pct" x="10" y="20.5">100</text><text class="mini-pct" x="32" y="17.5">114</text><text class="mini-pct" x="54" y="13.5">133</text><text class="mini-pct-pro" x="76" y="10">150</text></svg>
+            <div class="mini-ys"><span>'23</span><span>'24</span><span>'25</span><span>'26</span></div>
+          </div>
+          <span class="mini-grow">+50%</span></td>
+        <td>
+          <div class="mini-prob"><span class="mini-prob-val prob-high">65%</span>
+          
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td><b>SME Ltd — Corporate</b></td>
+        <td>SaaS, tech, agencies (2–50 staff)</td>
+        <td><b class="t-blue">Corporation Tax (CT600) + SEIS/EIS</b></td>
+        <td class="num">&asymp; 5,710</td>
+        <td><span class="chip chip-upwork">Upwork</span> / <span class="chip chip-linkedin">LinkedIn</span></td>
+        
+        <td class="mini-cell"><div class="mini-chart">
+            <svg viewBox="0 0 90 50"><line class="mini-axis" x1="4" y1="46" x2="86" y2="46"/><polyline class="mini-line" points="10,22.3 32,19.2 54,15.8"/><polyline class="mini-line-pro" points="54,15.8 76,14"/><circle class="mini-dot" cx="10" cy="22.3" r="2"/><circle class="mini-dot" cx="32" cy="19.2" r="2"/><circle class="mini-dot" cx="54" cy="15.8" r="2"/><circle class="mini-dot-pro" cx="76" cy="14" r="2.4"/><text class="mini-pct" x="10" y="18">100</text><text class="mini-pct" x="32" y="15">113</text><text class="mini-pct" x="54" y="11.5">127</text><text class="mini-pct-pro" x="76" y="10">135</text></svg>
+            <div class="mini-ys"><span>'23</span><span>'24</span><span>'25</span><span>'26</span></div>
+          </div>
+          <span class="mini-grow">+35%</span></td>
+        <td>
+          <div class="mini-prob"><span class="mini-prob-val prob-mid">45%</span>
+          
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td><b>SaaS / Agencies — Advisory</b></td>
+        <td>Tech founders, creative agencies</td>
+        <td><b class="t-blue">Advisory — Fractional CFO / Cash Flow</b></td>
+        <td class="num">&asymp; 2,290</td>
+        <td><span class="chip chip-linkedin">LinkedIn</span></td>
+        
+        <td class="mini-cell"><div class="mini-chart">
+            <svg viewBox="0 0 90 50"><line class="mini-axis" x1="4" y1="46" x2="86" y2="46"/><polyline class="mini-line" points="10,23.8 32,20.7 54,17.1"/><polyline class="mini-line-pro" points="54,17.1 76,14"/><circle class="mini-dot" cx="10" cy="23.8" r="2"/><circle class="mini-dot" cx="32" cy="20.7" r="2"/><circle class="mini-dot" cx="54" cy="17.1" r="2"/><circle class="mini-dot-pro" cx="76" cy="14" r="2.4"/><text class="mini-pct" x="10" y="19.5">100</text><text class="mini-pct" x="32" y="16.5">114</text><text class="mini-pct" x="54" y="12.5">130</text><text class="mini-pct-pro" x="76" y="10">144</text></svg>
+            <div class="mini-ys"><span>'23</span><span>'24</span><span>'25</span><span>'26</span></div>
+          </div>
+          <span class="mini-grow">+44%</span></td>
+        <td>
+          <div class="mini-prob"><span class="mini-prob-val prob-low">35%</span>
+          
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>9</td>
+        <td><b>Landlords &amp; Sole Traders</b></td>
+        <td>Residential landlords, home-based businesses</td>
+        <td><b class="t-blue">Self-Assessment (SA100) + Property Income (SA105)</b></td>
+        <td class="num">&asymp; 3,710</td>
+        <td><span class="chip chip-fiverr">Fiverr</span></td>
+        
+        <td class="mini-cell"><div class="mini-chart">
+            <svg viewBox="0 0 90 50"><line class="mini-axis" x1="4" y1="46" x2="86" y2="46"/><polyline class="mini-line" points="10,24.7 32,21.6 54,17.7"/><polyline class="mini-line-pro" points="54,17.7 76,14"/><circle class="mini-dot" cx="10" cy="24.7" r="2"/><circle class="mini-dot" cx="32" cy="21.6" r="2"/><circle class="mini-dot" cx="54" cy="17.7" r="2"/><circle class="mini-dot-pro" cx="76" cy="14" r="2.4"/><text class="mini-pct" x="10" y="20.5">100</text><text class="mini-pct" x="32" y="17.5">114</text><text class="mini-pct" x="54" y="13.5">133</text><text class="mini-pct-pro" x="76" y="10">150</text></svg>
+            <div class="mini-ys"><span>'23</span><span>'24</span><span>'25</span><span>'26</span></div>
+          </div>
+          <span class="mini-grow">+50%</span></td>
+        <td>
+          <div class="mini-prob"><span class="mini-prob-val prob-high">65%</span>
+          
+          </div>
+        </td>
+      </tr>
+      <tr class="total-row">
+        <td>&mdash;</td>
+        <td><b>Total addressable (2026 base)</b></td>
+        <td>&mdash;</td>
+        <td>&mdash;</td>
+        <td class="num"><b>&asymp; 58,660</b></td>
+        <td>&mdash;</td>
+        <td>&mdash;</td>
+        <td>&mdash;</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Consolidated Cost &amp; Revenue Grid — All UK (FY 2026, annualised)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:3%">#</th>
+        <th style="width:14%">Target Segment</th>
+        <th style="width:11%">Business Types</th>
+        <th style="width:15%">Tax &amp; Service Focus</th>
+        <th class="num" style="width:8%">Est. Orders (FY)</th>
+        <th class="num" style="width:7%">Avg. Project</th>
+        <th class="num" style="width:8%">Avg. Monthly Retainer</th>
+        <th class="num" style="width:10%">Est. Revenue (FY 2026)</th>
+        <th class="num" style="width:8%">PK Orders (FY)</th>
+        <th class="num" style="width:6%">PK Share</th>
+        <th class="num" style="width:10%">PK Outsourcing Value (FY)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td><b>E-commerce</b></td>
+        <td>Online sellers, small retail</td>
+        <td><b>VAT / Making Tax Digital (MTD VAT)</b></td>
+        <td class="num">28,800</td>
+        <td class="num">&pound;250</td>
+        <td class="num">&pound;280/mo</td>
+        <td class="num">&pound;7,200,000</td>
+        <td class="num">9,216</td>
+        <td class="num">32%</td>
+        <td class="num">&pound;2,304,000</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td><b>Freelancers &amp; Sole Traders</b></td>
+        <td>Sole traders, gig-economy, freelancers</td>
+        <td><b>Self-Assessment (SA100)</b></td>
+        <td class="num">30,240</td>
+        <td class="num">&pound;110</td>
+        <td class="num">&mdash;</td>
+        <td class="num">&pound;3,326,400</td>
+        <td class="num">10,886</td>
+        <td class="num">36%</td>
+        <td class="num">&pound;1,197,504</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td><b>SME Ltd — Corporate</b></td>
+        <td>SaaS, tech, agencies (2–50 staff)</td>
+        <td><b>Corporation Tax (CT600) + SEIS/EIS</b></td>
+        <td class="num">24,960</td>
+        <td class="num">&pound;450</td>
+        <td class="num">&pound;650/mo</td>
+        <td class="num">&pound;11,232,000</td>
+        <td class="num">5,741</td>
+        <td class="num">23%</td>
+        <td class="num">&pound;2,583,360</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td><b>SaaS / Agencies — Advisory</b></td>
+        <td>Tech founders, creative agencies</td>
+        <td><b>Advisory — Fractional CFO / Cash Flow</b></td>
+        <td class="num">10,011</td>
+        <td class="num">&pound;900</td>
+        <td class="num">&pound;850/mo</td>
+        <td class="num">&pound;9,010,286</td>
+        <td class="num">2,803</td>
+        <td class="num">28%</td>
+        <td class="num">&pound;2,522,880</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td><b>LTD Companies — Statutory Add-ons</b></td>
+        <td>Established SMEs, professional firms</td>
+        <td><b>Statutory Add-ons &amp; CS01</b></td>
+        <td class="num">33,600</td>
+        <td class="num">&pound;80</td>
+        <td class="num">&mdash;</td>
+        <td class="num">&pound;2,688,000</td>
+        <td class="num">9,408</td>
+        <td class="num">28%</td>
+        <td class="num">&pound;752,640</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td><b>Tax (SA100 &amp; CIS Returns)</b></td>
+        <td>Contractors &amp; freelancers</td>
+        <td><b>Tax (SA100 &amp; CIS Returns)</b></td>
+        <td class="num">8,400</td>
+        <td class="num">&pound;130</td>
+        <td class="num">&mdash;</td>
+        <td class="num">&pound;1,092,000</td>
+        <td class="num">3,276</td>
+        <td class="num">39%</td>
+        <td class="num">&pound;425,880</td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td><b>Tax (SA100) &amp; Credit Control</b></td>
+        <td>SMEs &amp; sole traders</td>
+        <td><b>Tax (SA100) &amp; Credit Control</b></td>
+        <td class="num">8,400</td>
+        <td class="num">&pound;150</td>
+        <td class="num">&pound;200/mo</td>
+        <td class="num">&pound;1,260,000</td>
+        <td class="num">2,772</td>
+        <td class="num">33%</td>
+        <td class="num">&pound;415,800</td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td><b>Payroll, VAT &amp; Cash Management</b></td>
+        <td>Restaurants, coffee shops, logistics</td>
+        <td><b>Payroll, VAT &amp; Cash Management</b></td>
+        <td class="num">8,400</td>
+        <td class="num">&pound;380</td>
+        <td class="num">&pound;320/mo</td>
+        <td class="num">&pound;3,192,000</td>
+        <td class="num">2,604</td>
+        <td class="num">31%</td>
+        <td class="num">&pound;989,520</td>
+      </tr>
+      <tr>
+        <td>9</td>
+        <td><b>Bookkeeping &amp; Payroll</b></td>
+        <td>SMEs</td>
+        <td><b>Bookkeeping &amp; Payroll</b></td>
+        <td class="num">6,000</td>
+        <td class="num">&pound;250</td>
+        <td class="num">&pound;240/mo</td>
+        <td class="num">&pound;1,500,000</td>
+        <td class="num">1,680</td>
+        <td class="num">28%</td>
+        <td class="num">&pound;420,000</td>
+      </tr>
+      <tr>
+        <td>10</td>
+        <td><b>Credit Control &amp; Debt Recovery</b></td>
+        <td>SMEs</td>
+        <td><b>Credit Control &amp; Debt Recovery</b></td>
+        <td class="num">3,600</td>
+        <td class="num">&pound;550</td>
+        <td class="num">&pound;500/mo</td>
+        <td class="num">&pound;1,980,000</td>
+        <td class="num">900</td>
+        <td class="num">25%</td>
+        <td class="num">&pound;495,000</td>
+      </tr>
+      <tr>
+        <td>11</td>
+        <td><b>Tax Setup &amp; Filing</b></td>
+        <td>Freelancers &amp; SMEs</td>
+        <td><b>Tax Setup &amp; Filing</b></td>
+        <td class="num">4,800</td>
+        <td class="num">&pound;380</td>
+        <td class="num">&mdash;</td>
+        <td class="num">&pound;1,824,000</td>
+        <td class="num">1,344</td>
+        <td class="num">28%</td>
+        <td class="num">&pound;510,720</td>
+      </tr>
+      <tr>
+        <td>12</td>
+        <td><b>Landlords &amp; Holiday Lets</b></td>
+        <td>Property landlords, holiday-let owners</td>
+        <td><b>Property Income (SA105) + CGT</b></td>
+        <td class="num">7,200</td>
+        <td class="num">&pound;200</td>
+        <td class="num">&mdash;</td>
+        <td class="num">&pound;1,440,000</td>
+        <td class="num">2,304</td>
+        <td class="num">32%</td>
+        <td class="num">&pound;460,800</td>
+      </tr>
+      <tr class="total-row">
+        <td>&mdash;</td>
+        <td><b>Total (FY 2026)</b></td>
+        <td>&mdash;</td>
+        <td>&mdash;</td>
+        <td class="num"><b>174,411</b></td>
+        <td>&mdash;</td>
+        <td>&mdash;</td>
+        <td class="num"><b>&pound;45,744,686</b></td>
+        <td class="num"><b>52,934</b></td>
+        <td>&mdash;</td>
+        <td class="num"><b>&pound;13,078,104</b></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Cost &amp; Revenue Summary by City (2026, annualised)</h3>
+<table>
+    <thead>
+      <tr>
+        <th style="width:16%">City</th>
+        <th class="num" style="width:16%">Est. Orders (FY)</th>
+        <th class="num" style="width:10%">Share</th>
+        <th class="num" style="width:20%">Est. Revenue (FY)</th>
+        <th class="num" style="width:16%">PK Orders (FY)</th>
+        <th class="num" style="width:22%">PK Outsourcing Value (FY)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>London</b></td>
+        <td class="num">70,011</td>
+        <td class="num">39%</td>
+        <td class="num">&pound;25,392,686</td>
+        <td class="num">20,774</td>
+        <td class="num">&pound;6,814,464</td>
+      </tr>
+      <tr>
+        <td><b>Manchester</b></td>
+        <td class="num">37,200</td>
+        <td class="num">21%</td>
+        <td class="num">&pound;10,392,000</td>
+        <td class="num">11,820</td>
+        <td class="num">&pound;3,293,520</td>
+      </tr>
+      <tr>
+        <td><b>Other UK</b></td>
+        <td class="num">33,600</td>
+        <td class="num">19%</td>
+        <td class="num">&pound;2,688,000</td>
+        <td class="num">9,408</td>
+        <td class="num">&pound;752,640</td>
+      </tr>
+      <tr>
+        <td><b>Birmingham</b></td>
+        <td class="num">16,800</td>
+        <td class="num">9%</td>
+        <td class="num">&pound;2,352,000</td>
+        <td class="num">6,048</td>
+        <td class="num">&pound;841,680</td>
+      </tr>
+      <tr>
+        <td><b>Leeds</b></td>
+        <td class="num">9,600</td>
+        <td class="num">5%</td>
+        <td class="num">&pound;3,480,000</td>
+        <td class="num">2,580</td>
+        <td class="num">&pound;915,000</td>
+      </tr>
+      <tr>
+        <td><b>Edinburgh</b></td>
+        <td class="num">7,200</td>
+        <td class="num">4%</td>
+        <td class="num">&pound;1,440,000</td>
+        <td class="num">2,304</td>
+        <td class="num">&pound;460,800</td>
+      </tr>
+      <tr>
+        <td><b>Various</b></td>
+        <td class="num">3,600</td>
+        <td class="num">2%</td>
+        <td class="num">&pound;468,000</td>
+        <td class="num">1,116</td>
+        <td class="num">&pound;145,080</td>
+      </tr>
+      <tr class="total-row">
+        <td><b>Total (FY 2026)</b></td>
+        <td class="num"><b>178,011</b></td>
+        <td class="num"><b>100%</b></td>
+        <td class="num"><b>&pound;46,212,686</b></td>
+        <td class="num"><b>54,050</b></td>
+        <td class="num"><b>&pound;13,223,184</b></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="note">2026 figures are YTD (Jan&ndash;Jul, 7 months) extrapolated to a full year at ×12/7 (&asymp;1.714&times;) so they compare on a like-for-like basis with 2023&ndash;25. City totals = sum of the services delivered in each city's dataset.</p>
+
+<h2>PAKISTANI COMPANIES ANALYSIS — SHARE OF OUTSOURCED MARKET</h2>
+  <p class="note">2026 is shown as an <b>annualised full-year estimate</b> (YTD Jan&ndash;Jul 2026 × 12/7) so it is comparable with 2023&ndash;25 actuals. PK share (%) is a ratio and is unaffected by proration.</p>
+  
+  
+
+
+  <h3>PK Penetration by Service (2026, annualised)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:42%">Service Discipline</th>
+        <th class="num" style="width:20%">PK Order Count (FY)</th>
+        <th class="num" style="width:18%">PK Share (%)</th>
+        <th class="num" style="width:20%">PK Outsourcing Value (FY)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Tax (SA100 &amp; CIS Returns)</td>
+        <td class="num">3,276</td>
+        <td class="num">39%</td>
+        <td class="num">&pound;425,880</td>
+      </tr>
+      <tr>
+        <td>Self-Assessment (SA100)</td>
+        <td class="num">10,886</td>
+        <td class="num">36%</td>
+        <td class="num">&pound;1,197,504</td>
+      </tr>
+      <tr>
+        <td>Tax (SA100) &amp; Credit Control</td>
+        <td class="num">2,772</td>
+        <td class="num">33%</td>
+        <td class="num">&pound;415,800</td>
+      </tr>
+      <tr>
+        <td>AI Bookkeeping &amp; MTD VAT</td>
+        <td class="num">9,216</td>
+        <td class="num">32%</td>
+        <td class="num">&pound;2,304,000</td>
+      </tr>
+      <tr>
+        <td>Property Tax (SA105) &amp; CGT</td>
+        <td class="num">2,304</td>
+        <td class="num">32%</td>
+        <td class="num">&pound;460,800</td>
+      </tr>
+      <tr>
+        <td>Payroll, VAT &amp; Cash Management</td>
+        <td class="num">2,604</td>
+        <td class="num">31%</td>
+        <td class="num">&pound;989,520</td>
+      </tr>
+      <tr>
+        <td>Self-Assessment &amp; Books</td>
+        <td class="num">1,116</td>
+        <td class="num">31%</td>
+        <td class="num">&pound;145,080</td>
+      </tr>
+      <tr>
+        <td>Fractional CFO &amp; Advisory</td>
+        <td class="num">2,803</td>
+        <td class="num">28%</td>
+        <td class="num">&pound;2,522,880</td>
+      </tr>
+      <tr>
+        <td>Bookkeeping &amp; Payroll</td>
+        <td class="num">1,680</td>
+        <td class="num">28%</td>
+        <td class="num">&pound;420,000</td>
+      </tr>
+      <tr>
+        <td>Tax Setup &amp; Filing</td>
+        <td class="num">1,344</td>
+        <td class="num">28%</td>
+        <td class="num">&pound;510,720</td>
+      </tr>
+      <tr>
+        <td>Statutory Add-ons &amp; CS01</td>
+        <td class="num">9,408</td>
+        <td class="num">28%</td>
+        <td class="num">&pound;752,640</td>
+      </tr>
+      <tr>
+        <td>Credit Control &amp; Debt Recovery</td>
+        <td class="num">900</td>
+        <td class="num">25%</td>
+        <td class="num">&pound;495,000</td>
+      </tr>
+      <tr>
+        <td>Tax &amp; Identity Verification</td>
+        <td class="num">5,741</td>
+        <td class="num">23%</td>
+        <td class="num">&pound;2,583,360</td>
+      </tr>
+      <tr class="total-row">
+        <td><b>Total / Weighted (FY)</b></td>
+        <td class="num"><b>54,050</b></td>
+        <td class="num"><b>30.4%</b></td>
+        <td class="num"><b>&pound;13,223,184</b></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="note">Pakistani accounting firms and freelancers hold <b>26.9% to 30.4%</b> of all UK tax &amp; accounting outsourced volume across Fiverr, Upwork and LinkedIn BPO setups (2023&ndash;2026). Highest penetration: <b>CIS returns (39%)</b>, <b>Self-Assessment SA100s (36%)</b> and <b>E-commerce Bookkeeping (32%)</b>. PK outsourcing value (annualised for 2026) grew from &pound;3.10M (2023) to an estimated <b>&pound;13.22M (2026)</b>.</p>
+
+  <h2>CONCLUDING ACTION ITEMS — MAXIMIZE ORDERS &amp; REVENUE ON FREELANCING PLATFORMS</h2>
+  <p class="note">Ordered as a playbook: capture the highest-volume service lanes first, then convert one-off gigs into recurring revenue. Market-share targets below are <b>Funavry's own capture</b> (a single firm starting now), not Pakistan's total share. Figures are FY 2026 annualised estimates from the grids above.</p>
+
+  <table class="action-table">
+    <thead>
+      <tr>
+        <th style="width:5%">Step</th>
+        <th style="width:10%">Platform</th>
+        <th style="width:13%">Niche / Target Segment</th>
+        <th style="width:14%">Service</th>
+        <th class="num" style="width:9%">Est. Volume (FY)</th>
+        <th class="num" style="width:8%">Avg. Price (per unit)</th>
+        <th class="num" style="width:8%">Funavry Share Now</th>
+        <th style="width:10%">Funavry Market-Share Target</th>
+        <th class="num" style="width:15%">Est. Amount (Yr 3)</th>
+        <th style="width:8%">Priority</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1. Surge</td>
+        <td><span class="chip chip-fiverr">Fiverr</span> + <span class="chip chip-upwork">Upwork</span></td>
+        <td>Freelancers &amp; Sole Traders</td>
+        <td>Self-Assessment SA100</td>
+        <td class="num">˜ 30,240</td>
+        <td class="num">£110 / filing</td>
+        <td class="num">0%</td>
+        <td>0% &rarr; <b>1.2%</b> in 3 yrs</td>
+        <td class="amt">˜ 360 filings &middot; <b>£40K/yr</b></td>
+        <td class="prio"><span class="chip chip-fiverr">Now</span></td>
+      </tr>
+      <tr>
+        <td>2. Stack</td>
+        <td><span class="chip chip-fiverr">Fiverr</span></td>
+        <td>Contractors &amp; Freelancers</td>
+        <td>SA100 + CIS</td>
+        <td class="num">˜ 7,050</td>
+        <td class="num">£110–240 / filing</td>
+        <td class="num">0%</td>
+        <td>0% &rarr; <b>1.5%</b> in 2 yrs</td>
+        <td class="amt">˜ 105 filings &middot; <b>£18.5K/yr</b></td>
+        <td class="prio"><span class="chip chip-fiverr">Now</span></td>
+      </tr>
+      <tr>
+        <td>3. Retainer</td>
+        <td><span class="chip chip-upwork">Upwork</span></td>
+        <td>E-commerce (Shopify/Amazon/eBay)</td>
+        <td>Bookkeeping + MTD VAT</td>
+        <td class="num">˜ 15,190</td>
+        <td class="num">£250–280 /mo</td>
+        <td class="num">0%</td>
+        <td>0% &rarr; <b>0.75%</b> in 3 yrs</td>
+        <td class="amt">˜ 115 retainers &middot; <b>£363K/yr</b></td>
+        <td class="prio"><span class="chip chip-upwork">Next</span></td>
+      </tr>
+      <tr>
+        <td>4. Premium</td>
+        <td><span class="chip chip-upwork">Upwork</span> + <span class="chip chip-linkedin">LinkedIn</span></td>
+        <td>SME Ltd — Corporate</td>
+        <td>Year-end accounts + CT600</td>
+        <td class="num">˜ 5,710</td>
+        <td class="num">£450 / project</td>
+        <td class="num">0%</td>
+        <td>0% &rarr; <b>0.8%</b> in 4 yrs</td>
+        <td class="amt">˜ 45 projects &middot; <b>£21K/yr</b></td>
+        <td class="prio"><span class="chip chip-upwork">Next</span></td>
+      </tr>
+      <tr>
+        <td>5. Add-on</td>
+        <td><span class="chip chip-fiverr">Fiverr</span></td>
+        <td>LTD Companies — Statutory</td>
+        <td>CS01 / Statutory filings</td>
+        <td class="num">˜ 7,720</td>
+        <td class="num">£80 / filing</td>
+        <td class="num">0%</td>
+        <td>0% &rarr; <b>1.0%</b> in 2 yrs</td>
+        <td class="amt">˜ 75 filings &middot; <b>£6K/yr</b></td>
+        <td class="prio"><span class="chip chip-fiverr">Now</span></td>
+      </tr>
+      <tr>
+        <td>6. Advisory</td>
+        <td><span class="chip chip-linkedin">LinkedIn</span></td>
+        <td>SaaS / Agencies — Advisory</td>
+        <td>Fractional CFO</td>
+        <td class="num">˜ 2,290</td>
+        <td class="num">£900 / project</td>
+        <td class="num">0%</td>
+        <td>0% &rarr; <b>0.5%</b> in 4 yrs</td>
+        <td class="amt">˜ 12 projects &middot; <b>£10K/yr</b></td>
+        <td class="prio"><span class="chip chip-linkedin">Later</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="note"><b>Bottom line:</b> pursue the lanes in order — surge volume (SA100/CIS) builds the rating base, retainers convert that volume into recurring revenue, and premium/add-on services multiply revenue per client. Funavry targets are <b>single-firm capture</b> from a 0% starting share against the full UK addressable volume (i.e. 1.2% of ~30,240 SA100 = ~360 orders/yr by year 3) — not Pakistan's aggregate ~30% share. Combined addressable pool for these six lanes ˜ <b>68,200 orders / £13.2M+ PK value (FY 2026)</b>, giving Funavry a realistic Year-3 revenue runway of <b>~£460K/yr</b> across all six lanes.</p>
+
+
+  <h2>UK ACCOUNTING &amp; TAX OUTSOURCING LANDSCAPE — PAKISTAN SUPPLY SIDE</h2>
+  <p class="note">Competitive / intelligence layer. Prominent Pakistani firms and offshore agencies handle a substantial share of the UK accounting and tax outsourcing market. Below is a breakdown of notable companies, estimated revenues, order volumes, and operational metrics. Use this to ground Funavry capture targets in the action grid above.</p>
+
+  <h3>Notable Pakistani Accounting Agencies &amp; BPOs</h3>
+  <p class="note">These organizations operate dedicated delivery centers (primarily in Lahore, Karachi, and Islamabad) supplying back-office compliance, VAT, and year-end tax services directly to UK SMEs and accountancy practices.</p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:20%">Company / Agency</th>
+        <th style="width:22%">Core Focus</th>
+        <th style="width:15%">Location</th>
+        <th style="width:9%">Est. Team Size</th>
+        <th style="width:16%">Est. Annual UK Revenue</th>
+        <th style="width:18%">Est. Annual UK Client/Order Volume</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>Lanop Business &amp; Tax Advisors</b></td>
+        <td>White-label accounting, CT600, FRS 102/105, UK Tax Advisory</td>
+        <td>London (HQ) &amp; Islamabad/Rawalpindi</td>
+        <td class="num">50 – 120</td>
+        <td class="num">&pound;2.5M – &pound;5.0M</td>
+        <td>1,200 – 2,500 recurring UK retainer accounts</td>
+      </tr>
+      <tr>
+        <td><b>Escrow Consulting Group</b></td>
+        <td>Xero/QBO bookkeeping, Management Accounts, Upwork Agency</td>
+        <td>Lahore &amp; Dubai</td>
+        <td class="num">30 – 80</td>
+        <td class="num">$800K – $1.5M</td>
+        <td>800 – 1,500 projects &amp; monthly retainers</td>
+      </tr>
+      <tr>
+        <td><b>AFCO Chartered Accountants</b></td>
+        <td>UK Tax, statutory audit support, CT600, SA100 bulk prep</td>
+        <td>Islamabad</td>
+        <td class="num">40 – 75</td>
+        <td class="num">$600K – $1.2M</td>
+        <td>1,500 – 3,000 seasonal &amp; monthly tax filings</td>
+      </tr>
+      <tr>
+        <td><b>Propact Solutions / BPO Accountancy</b></td>
+        <td>Dedicated back-office engine for UK high-street practices</td>
+        <td>Lahore &amp; Karachi</td>
+        <td class="num">40 – 100</td>
+        <td class="num">$700K – $1.8M</td>
+        <td>50+ UK accountancy firm partnerships (white-label)</td>
+      </tr>
+      <tr>
+        <td><b>Escrow &amp; Virtual Practice Agencies</b></td>
+        <td>Multi-account Upwork Top-Rated Plus agencies</td>
+        <td>Lahore &amp; Faisalabad</td>
+        <td class="num">15 – 40</td>
+        <td class="num">$300K – $700K</td>
+        <td>500 – 1,200 gig orders &amp; retainer contracts</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Freelance Marketplace Presence (Company-led)</h3>
+  <p class="note">The companies above also run the high-volume presence on Upwork and Fiverr — top-rated accounts are operated under company brands rather than individual freelancer identities.</p>
+
+  <h4>Upwork &ldquo;Top Rated Plus&rdquo; Accounts (company-operated)</h4>
+  <ul class="plain-list">
+    <li><b>Badges &amp; Metrics:</b> accounts with $100K+ to $500K+ total lifetime earnings on Upwork; 98%+ Job Success Scores.</li>
+    <li><b>Hourly Rates:</b> $25/hr – $50/hr.</li>
+    <li><b>Order Volume:</b> 150 – 400 active client contracts per year per account (mix of monthly bookkeeping retainers at $250–$500/mo and one-off UK year-end filings at $300–$600 each).</li>
+    <li><b>Estimated Annual Revenue per Account:</b> $40,000 – $120,000 USD.</li>
+  </ul>
+
+  <h4>Fiverr Pro &amp; High-Volume Tax Gigs (company-run sellers)</h4>
+  <ul class="plain-list">
+    <li><b>Gig Focus:</b> Fast-turnaround micro-services like HMRC Self-Assessment (SA100), Companies House Confirmation Statements (CS01), and CIS Subcontractor Returns.</li>
+    <li><b>Gig Price Range:</b> &pound;30 – &pound;150 per filing.</li>
+    <li><b>Order Volume:</b> Top company-run sellers average 40 to 120 completed orders per month (peaking between October and January for UK Self-Assessment season).</li>
+    <li><b>Estimated Annual Revenue per High-Volume Seller Account:</b> $25,000 – $75,000 USD.</li>
+  </ul>
+
+  <h3>Revenue &amp; Task Distribution Summary</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:33%">Channel</th>
+        <th style="width:22%">Revenue</th>
+        <th style="width:22%">Volume</th>
+        <th style="width:23%">Model</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>White-Label Agencies</b><br><span class="sub">Lanop, AFCO, Propact, BPO Acc.</span></td>
+        <td class="num">&pound;500K – &pound;5M/yr</td>
+        <td>Bulk firm outsourcing</td>
+        <td>Monthly retainers (&pound;350–&pound;850)</td>
+      </tr>
+      <tr>
+        <td><b>Freelance Marketplaces</b><br><span class="sub">Upwork Top-Rated, Fiverr Pro</span></td>
+        <td class="num">$30K – $120K/yr per account</td>
+        <td>High-turnaround single tasks</td>
+        <td>Hourly ($25–$50) or fixed-price</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Primary Value Indicators</h3>
+  <ul class="plain-list">
+    <li><b>White-Label Dominance:</b> ~60% of the Pakistani outsourcing volume flows through white-label partnerships where a UK-registered practice outsources its core work to a Pakistani back-office team.</li>
+    <li><b>Seasonal Tax Surges:</b> During the UK tax year-end window (December–January), top Pakistani agencies and freelancers handle up to 3&times; their baseline monthly order volumes, primarily processing SA100 and CT600 returns.</li>
+  </ul>
+
+  <div class="legend-tax">
+    <h4>Tax &amp; Service Focus — Legend</h4>
+    <div class="legend-tax-grid">
+      <div class="lt-item">
+        <span class="swatch c-blue"></span>
+        <div><span class="lt-name">SA100</span> — <span class="lt-type">Income Tax</span><br><span class="lt-desc">Self-Assessment return for sole traders, freelancers &amp; directors.</span><br><span class="lt-desc-detail">Individual Personal Tax — Annual HMRC return for sole traders, freelancers, company directors receiving dividends, and individuals with untaxed earnings.</span><br><span class="lt-desc-detail">Individual + Rental Income Tax — Annual returns for sole traders and landlords declaring income and allowable expenses on UK property.</span></div>
+      </div>
+      <div class="lt-item">
+        <span class="swatch c-teal"></span>
+        <div><span class="lt-name">SA105</span> — <span class="lt-type">Property Income</span><br><span class="lt-desc">Rental income return for landlords &amp; holiday-let owners.</span><br><span class="lt-desc-detail">Rental / Capital / Scottish Taxes — Landlord returns on rental income (SA105), Capital Gains Tax on disposals, Scottish Income Tax rates and LBTT awareness.</span></div>
+      </div>
+      <div class="lt-item">
+        <span class="swatch c-green"></span>
+        <div><span class="lt-name">VAT / MTD</span> — <span class="lt-type">Sales Tax</span><br><span class="lt-desc">Quarterly Making Tax Digital-compliant VAT returns.</span><br><span class="lt-desc-detail">Consumption / Sales Tax — Quarterly MTD-compliant VAT returns on most goods/services; digital records via HMRC-compatible software.</span><br><span class="lt-desc-detail">Consumption / Sales Tax + Employment — Quarterly MTD VAT returns plus PAYE payroll for restaurants, coffee shops and logistics firms.</span></div>
+      </div>
+      <div class="lt-item">
+        <span class="swatch c-amber"></span>
+        <div><span class="lt-name">CT600</span> — <span class="lt-type">Corporation Tax</span><br><span class="lt-desc">Annual Company Tax Return with iXBRL accounts.</span><br><span class="lt-desc-detail">Corporate Income / Business Profit Tax + Investor Relief — Tax on trading profits &amp; gains (CT600 annual return with iXBRL accounts); SEIS 50% / EIS 20% income-tax relief for startup investors.</span></div>
+      </div>
+      <div class="lt-item">
+        <span class="swatch c-red"></span>
+        <div><span class="lt-name">CIS</span> — <span class="lt-type">Withholding Scheme</span><br><span class="lt-desc">20%/30% deductions on subcontractor payments.</span><br><span class="lt-desc-detail">Withholding Scheme + Individual Tax — Contractors deduct 20%/30% from subcontractor payments to HMRC; subcontractors recover overpaid tax on their SA100.</span></div>
+      </div>
+      <div class="lt-item">
+        <span class="swatch c-gray"></span>
+        <div><span class="lt-name">CGT</span> — <span class="lt-type">Capital Gains Tax</span><br><span class="lt-desc">Tax on gains from property &amp; asset disposals.</span><br><span class="lt-desc-detail">Rental / Capital / Scottish Taxes — Landlord returns on rental income (SA105), Capital Gains Tax on disposals, Scottish Income Tax rates and LBTT awareness.</span></div>
+      </div>
+      <div class="lt-item">
+        <span class="swatch c-blue"></span>
+        <div><span class="lt-name">SEIS / EIS</span> — <span class="lt-type">Investor Relief</span><br><span class="lt-desc">50%/20% income-tax relief for startup investors.</span><br><span class="lt-desc-detail">Corporate Income / Business Profit Tax + Investor Relief — Tax on trading profits &amp; gains (CT600 annual return with iXBRL accounts); SEIS 50% / EIS 20% income-tax relief for startup investors.</span></div>
+      </div>
+      <div class="lt-item">
+        <span class="swatch c-teal"></span>
+        <div><span class="lt-name">Scottish Taxes</span> — <span class="lt-type">Regional Rates</span><br><span class="lt-desc">Scottish Income Tax rates &amp; LBTT awareness.</span><br><span class="lt-desc-detail">Rental / Capital / Scottish Taxes — Landlord returns on rental income (SA105), Capital Gains Tax on disposals, Scottish Income Tax rates and LBTT awareness.</span></div>
+      </div>
+      <div class="lt-item">
+        <span class="swatch c-green"></span>
+        <div><span class="lt-name">PAYE / Payroll</span> — <span class="lt-type">Employment Tax</span><br><span class="lt-desc">Payroll &amp; PAYE for employers.</span><br><span class="lt-desc-detail">Consumption / Sales Tax + Employment — Quarterly MTD VAT returns plus PAYE payroll for restaurants, coffee shops and logistics firms.</span></div>
+      </div>
+      <div class="lt-item">
+        <span class="swatch c-amber"></span>
+        <div><span class="lt-name">CS01 / Statutory</span> — <span class="lt-type">Compliance</span><br><span class="lt-desc">Confirmation statement &amp; statutory filings (not a tax).</span><br><span class="lt-desc-detail">Company Compliance — Annual confirmation statement and statutory filings added to every LTD client; low-effort recurring add-on (not a tax).</span></div>
+      </div>
+      <div class="lt-item">
+        <span class="swatch c-red"></span>
+        <div><span class="lt-name">Fractional CFO</span> — <span class="lt-type">Advisory</span><br><span class="lt-desc">Cash-flow forecasting, management accounts &amp; strategy.</span><br><span class="lt-desc-detail">Advisory Service — Cash-flow forecasting, management accounts and strategic CFO support (not a statutory tax); premium Tier 3 lane.</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function toggleStretch() {
+    var page = document.querySelector('.page');
+    var btn = document.getElementById('stretchBtn');
+    if (page.style.maxWidth === 'none') {
+      page.style.maxWidth = '960px';
+      page.style.padding = '60px 72px 64px';
+      btn.textContent = '? Stretch width';
+    } else {
+      page.style.maxWidth = 'none';
+      page.style.padding = '60px 96px 64px';
+      btn.textContent = '? Shrink width';
+    }
+  }
+</script>
+
+</body>
+</html>
